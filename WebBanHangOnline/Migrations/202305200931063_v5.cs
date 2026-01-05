@@ -1,0 +1,28 @@
+﻿namespace WebBanHangOnline.Migrations
+{
+    using System;
+    using System.Data.Entity.Migrations;
+    
+    public partial class v5 : DbMigration
+    {
+        public override void Up()
+        {
+            AlterColumn("dbo.tb_Category", "SeoTitle", c => c.String(maxLength: 150));
+            AlterColumn("dbo.tb_Category", "SeoDescription", c => c.String(maxLength: 500));
+            AlterColumn("dbo.tb_Category", "SeoKeywords", c => c.String(maxLength: 150));
+            AlterColumn("dbo.tb_ProductCategory", "SeoTitle", c => c.String(maxLength: 150));
+            AlterColumn("dbo.tb_ProductCategory", "SeoDescription", c => c.String(maxLength: 500));
+            AlterColumn("dbo.tb_ProductCategory", "SeoKeywords", c => c.String(maxLength: 150));
+        }
+        
+        public override void Down()
+        {
+            AlterColumn("dbo.tb_ProductCategory", "SeoKeywords", c => c.String());
+            AlterColumn("dbo.tb_ProductCategory", "SeoDescription", c => c.String());
+            AlterColumn("dbo.tb_ProductCategory", "SeoTitle", c => c.String());
+            AlterColumn("dbo.tb_Category", "SeoKeywords", c => c.String());
+            AlterColumn("dbo.tb_Category", "SeoDescription", c => c.String());
+            AlterColumn("dbo.tb_Category", "SeoTitle", c => c.String());
+        }
+    }
+}

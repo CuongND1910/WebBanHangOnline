@@ -1,0 +1,307 @@
+﻿@model PagedList.PagedList<WebBanHangOnline.Models.EF.Product>
+@using PagedList.Mvc;
+@using PagedList;
+
+@{
+	ViewBag.Title = "Danh sách sản phẩm";
+
+	Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+@section naviheader{
+	<ul class="navbar-nav">
+		<li class="nav-item">
+			<a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
+		</li>
+		<li class="nav-item d-none d-sm-inline-block">
+			<a href="~/admin/home" class="nav-link">Trang chủ</a>
+		</li>
+		<li class="nav-item d-none d-sm-inline-block">
+			<a href="~/admin/news" class="nav-link">@ViewBag.Title</a>
+		</li>
+	</ul>
+}
+
+<link rel="stylesheet" href="//code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
+<section class="content-header">
+	<div class="container-fluid">
+		<div class="row mb-2">
+			<div class="col-sm-6">
+				<h1>Quản lý sản phẩm</h1>
+			</div>
+			<div class="col-sm-6">
+				<ol class="breadcrumb float-sm-right">
+					<li class="breadcrumb-item"><a href="#">Trang chủ</a></li>
+					<li class="breadcrumb-item active">@ViewBag.Title</li>
+				</ol>
+			</div>
+		</div>
+	</div><!-- /.container-fluid -->
+</section>
+
+<!-- Main content -->
+<section class="content">
+
+	<!-- Default box -->
+	<div class="card">
+		<div class="card-header">
+			<h3 class="card-title">@ViewBag.Title</h3>
+
+			<div class="card-tools">
+				<a href="~/admin/products/add" class="btn btn-success">Thêm mới</a>
+				<a href="#" class="btn btn-danger btnDeleteAll">Xóa nhiều</a>
+			</div>
+		</div>
+		<div class="card-body">
+			<div class="row">
+				<div class="col-md-6">
+					@using (@Html.BeginForm("Index", "Products", FormMethod.Get, new { }))
+					{
+						<div class="input-group input-group-sm">
+							@Html.TextBox("SearchText", null, new { @class = "form-control" })
+							<span class="input-group-append ">
+								<button type="submit" class="btn btn-info btn-flat">Tìm kiếm</button>
+							</span>
+						</div>
+					}
+				</div>
+				<table class="table table-hover">
+					<thead>
+						<tr>
+							<th>
+								<input type="checkbox" id="selectAll" />
+							</th>
+							<th>STT</th>
+							<th>Hình ảnh</th>
+							<th>Tên sản phẩm</th>
+							<th>Danh mục</th>
+							<th>Giá</th>
+							<th>Số lượng</th>
+							<th>Home</th>
+							<th>Sale</th>
+							<th>Hiển thị</th>
+							<th>Công cụ</th>
+						</tr>
+					</thead>
+					<tbody>
+						@if (Model != null && Model.Any())
+						{
+							var i = (@ViewBag.Page - 1) * ViewBag.PageSize + 1;
+
+
+							foreach (var item in Model)
+							{
+								var strImg = "";
+								var img = item.ProductImages.FirstOrDefault(x => x.IsDefault);
+								if (img != null)
+								{
+									strImg = img.Image;
+								}
+
+								var chkActive = item.IsActive ? "<i class='fa fa-check text-success'></i>" : "<i class='fas fa-times text-danger'></i>";
+								var chkSale = item.IsSale ? "<i class='fa fa-check text-success'></i>" : "<i class='fas fa-times text-danger'></i>";
+								var chkHome = item.IsHome ? "<i class='fa fa-check text-success'></i>" : "<i class='fas fa-times text-danger'></i>";
+								<tr id="trow_@item.Id">
+									<td>
+										<input type="checkbox" class="cbkItem" value="@item.Id" />
+									</td>
+									<td>@i</td>
+									<td><img src="@strImg" data-id="@item.Id" width="50" class="imgProduct"></td>
+									<td>@item.Title</td>
+									<td>@item.ProductCategory.Title</td>
+									<td>@item.Price</td>
+									<td>@item.Quantity</td>
+									<td>
+										<a href='#' class="btnHome" data-id=@item.Id>@Html.Raw(chkHome)</a>
+									</td>
+									<td>
+										<a href='#' class="btnSale" data-id=@item.Id>@Html.Raw(chkSale)</a>
+									</td>
+									<td>
+										<a href='#' class="btnActive" data-id=@item.Id>@Html.Raw(chkActive)</a>
+									</td>
+									<td>
+										<a href="/admin/products/edit/@item.Id" class="btn btn-primary">Sửa</a>
+										<a href="#" data-id="@item.Id" class="btn btn-danger btnDelete">Xóa</a>
+									</td>
+								</tr>
+								i++;
+							}
+						}
+						else
+						{
+							<tr>
+								<td colspan="6">Không có bản ghi nào</td>
+							</tr>
+						}
+					</tbody>
+				</table>
+			</div>
+
+			@Html.PagedListPager(Model, page => Url.Action("Index", new { page }))
+		</div>
+		<!-- /.card-body -->
+		<div class="card-footer">
+		</div>
+		<!-- /.card-footer-->
+	</div>
+	<!-- /.card -->	
+</section>
+
+<div id="dialog" title="Basic dialog">
+	<iframe id="myframe" style="border: 0; width: 100%; height: 100%"></iframe>
+</div>
+
+@section scripts{
+	<script src="https://code.jquery.com/ui/1.13.2/jquery-ui.js"></script>
+	<script>
+		$(document).ready(function () {
+			$("#dialog").dialog({
+				autoOpen: false,
+				show: "fade",
+				hide: "fade",
+				modal: true,
+				height: '600',
+				width: '700',
+				resizable: true,
+				title: 'Quản lý ảnh sản phẩm',
+				close: function () {
+					window.location.reload();
+				}
+			});
+
+			$('body').on('click', '.imgProduct', function () {
+				var proid = $(this).attr("data-id");
+				$("#dialog #myframe").attr("src", "/admin/ProductImage/Index?id=" + proid);
+				$("#dialog").dialog('open');
+				return false;
+			})
+
+
+			$('.btnDeleteAll').on('click', function (e) {
+				e.preventDefault();
+				var checkBox = $(this).parents('.card').find('tr td input:checkbox');
+				var str = "";
+				var i = 0;
+				checkBox.each(function () {
+					if (this.checked) {
+						var _id = $(this).val();
+						if (i === 0) {
+							str += _id;
+						} else {
+							str += "," + _id;
+						}
+						i++;
+					}
+				})
+
+				if (str.length > 0) {
+					if (confirm("Bạn có chắc muốn xóa các bản ghi này??")) {
+						$.ajax({
+							url: '/admin/products/deleteAll',
+							type: 'POST',
+							data: { strId: str },
+							success: function (rs) {
+								if (rs.success) {
+									location.reload();
+								}
+							}
+						});
+					}
+				}
+			})
+
+			$('body').on('change', '#selectAll', function () {
+				var checkStatus = this.checked;
+				var checkBox = $(this).parents('.card-body').find('tr td input:checkbox');
+				checkBox.each(function () {
+					this.checked = checkStatus;
+					if (checkStatus) {
+						checkBox.attr('selected', 'checked');
+					} else {
+						checkBox.attr('selected', '');
+					}
+				})
+			});
+
+			$('body').on('click', '.btnDelete', function () {
+				var id = $(this).data("id");
+				if (confirm('Bạn có chắc muốn xóa??')) {
+					$.ajax({
+						url: '/admin/products/delete',
+						type: 'POST',
+						data: { id: id },
+						success: function (result) {
+							if (result.success) {
+								$("#trow_" + id).remove();
+							}
+						}
+					});
+				}
+			});
+
+			$('body').on('click', '.btnActive', function (e) {
+				e.preventDefault();
+				var btnActive = $(this);
+				var id = btnActive.data("id");
+				$.ajax({
+					url: '/admin/products/IsActive',
+					type: 'POST',
+					data: { id: id },
+					success: function (rs) {
+						debugger;
+						if (rs.success) {
+							if (rs.IsActive) {
+								btnActive.html("<i class='fa fa-check text-success'></i>");
+							} else {
+								btnActive.html("<i class='fas fa-times text-danger'></i>");
+							}
+						}
+					}
+				});
+			})
+
+			$('body').on('click', '.btnHome', function (e) {
+				e.preventDefault();
+				var btnHome = $(this);
+				var id = btnHome.data("id");
+				$.ajax({
+					url: '/admin/products/IsHome',
+					type: 'POST',
+					data: { id: id },
+					success: function (rs) {
+						debugger;
+						if (rs.success) {
+							if (rs.IsHome) {
+								btnHome.html("<i class='fa fa-check text-success'></i>");
+							} else {
+								btnHome.html("<i class='fas fa-times text-danger'></i>");
+							}
+						}
+					}
+				});
+			})
+
+			$('body').on('click', '.btnSale', function (e) {
+				e.preventDefault();
+				var btnHome = $(this);
+				var id = btnHome.data("id");
+				$.ajax({
+					url: '/admin/products/IsSale',
+					type: 'POST',
+					data: { id: id },
+					success: function (rs) {
+						debugger;
+						if (rs.success) {
+							if (rs.IsSale) {
+								btnSale.html("<i class='fa fa-check text-success'></i>");
+							} else {
+								btnSale.html("<i class='fas fa-times text-danger'></i>");
+							}
+						}
+					}
+				});
+			})
+		})
+	</script>
+}

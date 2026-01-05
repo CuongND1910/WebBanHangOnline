@@ -1,0 +1,237 @@
+﻿@model WebBanHangOnline.Models.EF.Product
+@{
+	ViewBag.Title = "Cập nhật sản phẩm";
+	Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+@section naviheader{
+	<ul class="navbar-nav">
+		<li class="nav-item">
+			<a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
+		</li>
+		<li class="nav-item d-none d-sm-inline-block">
+			<a href="~/admin/home" class="nav-link">Trang chủ</a>
+		</li>
+		<li class="nav-item d-none d-sm-inline-block">
+			<a href="~/admin/products" class="nav-link">Sản phẩm</a>
+		</li>
+		<li class="nav-item d-none d-sm-inline-block">
+			<a href="#" class="nav-link">Cập nhật</a>
+		</li>
+	</ul>
+}
+
+<section class="content-header">
+	<div class="container-fluid">
+		<div class="row mb-2">
+			<div class="col-sm-6">
+				<h1>@ViewBag.Title</h1>
+			</div>
+			<div class="col-sm-6">
+				<ol class="breadcrumb float-sm-right">
+					<li class="breadcrumb-item"><a href="~/admin/products">Sản phẩm</a></li>
+					<li class="breadcrumb-item active">Cập nhật</li>
+				</ol>
+			</div>
+		</div>
+	</div><!-- /.container-fluid -->
+</section>
+
+<!-- Main content -->
+<section class="content">
+
+	<!-- Default box -->
+	<div class="card">
+		<div class="card-header">
+			<h3 class="card-title">Thông tin thêm mới</h3>
+		</div>
+		<div class="card-body">
+			<div class="bs-stepper-content">
+				@using (Html.BeginForm("Edit", "Products", FormMethod.Post, new { }))
+				{
+					@Html.AntiForgeryToken()
+					@Html.ValidationSummary(true)
+					@Html.HiddenFor(x => x.Id)
+					@Html.HiddenFor(x => x.CreatedDate)
+					<div class="card-header p-2">
+						<ul class="nav nav-pills">
+							<li class="nav-item"><a class="nav-link active" href="#activity" data-toggle="tab">Thông tin chung</a></li>
+							<li class="nav-item"><a class="nav-link" href="#settings" data-toggle="tab">SEO</a></li>
+						</ul>
+					</div>
+					<div class="card-body">
+						<div class="tab-content">
+							<div class="active tab-pane" id="activity">
+								<div class="form-group">
+									<label>Tên sản phẩm</label>
+									@Html.TextBoxFor(x => x.Title, new { @class = "form-control" })
+								</div>
+								<div class="form-group">
+									<label>Alias</label>
+									@Html.TextBoxFor(x => x.Alias, new { @class = "form-control" })
+								</div>
+								<div class="form-group">
+									<label>SKU</label>
+									@Html.TextBoxFor(x => x.ProductCode, new { @class = "form-control" })
+								</div>
+								<div class="form-group">
+									<label>Danh mục sản phẩm</label>
+									@Html.DropDownListFor(x => x.ProductCategoryId, ViewBag.ProductCategories as SelectList, "Chọn danh mục sản phẩm", new { @class = "form-control" })
+								</div>
+								<div class="form-group">
+									<label>Mô tả</label>	
+									@Html.TextAreaFor(x => x.Description, new { @class = "form-control" })
+								</div>
+								<div class="form-group">
+									<label>Chi tiết sản phẩm</label>
+									@Html.TextAreaFor(x => x.Detail, new { @class = "form-control", @id = "txtDetail" })
+								</div>
+								<div class="row">
+									<div class="form-group col-md-4">
+										<label>Số lượng</label>
+										@Html.TextBoxFor(x => x.Quantity, new { @class = "form-control", @Value = Model.Quantity })
+										@Html.ValidationMessageFor(x => x.Quantity, null, new { @class = "text-danger" })
+									</div>
+									<div class="form-group col-md-4">
+										<label>Giá</label>
+										<input type="text" name="demoPrice" value=@Model.Price id="demoPrice" class="form-control auto" data-a-dec="," data-a-sep="." value="0" />
+										@Html.HiddenFor(x => x.Price, new { @class = "", @id = "Price" })
+										@Html.ValidationMessageFor(x => x.Price, null, new { @class = "text-danger" })
+									</div>
+									<div class="form-group col-md-4">
+										<label>Giá khuyến mãi</label>
+										<input type="text" name="demoPriceSale" value=@Model.PriceSale id="demoPriceSale" class="form-control auto" data-a-dec="," data-a-sep="." value="0" />
+										@Html.HiddenFor(x => x.PriceSale, new { @class = "", @id = "PriceSale" })
+										@Html.ValidationMessageFor(x => x.PriceSale, null, new { @class = "text-danger" })
+									</div>
+
+								</div>
+								<div class="row">
+									<div class="form-group col-md-3">
+										<label>Hiển thị</label>
+										@Html.CheckBoxFor(x => x.IsActive, new { @checked = "checked" })
+									</div>
+									<div class="form-group col-md-3">
+										<label>Hot</label>
+										@Html.CheckBoxFor(x => x.IsHome, new { })
+									</div>
+									<div class="form-group col-md-3">
+										<label>Nổi bật</label>
+										@Html.CheckBoxFor(x => x.IsFeature, new { })
+									</div>
+									<div class="form-group col-md-3">
+										<label>Khuyến mãi</label>
+										@Html.CheckBoxFor(x => x.IsSale, new { })
+									</div>
+								</div>
+							</div>
+
+
+							<div class="tab-pane" id="settings">
+								<div class="form-group">
+									<label>SeoTitle</label>
+									@Html.TextBoxFor(x => x.SeoTitle, new { @class = "form-control" })
+								</div>
+								<div class="form-group">
+									<label>SeoDescription</label>
+									@Html.TextBoxFor(x => x.SeoDescription, new { @class = "form-control" })
+								</div>
+								<div class="form-group">
+									<label>SeoKeywords</label>
+									@Html.TextBoxFor(x => x.SeoKeywords, new { @class = "form-control" })
+								</div>
+							</div>
+						</div>
+						<div class="form-group">
+							<button class="btn btn-danger" onclick="stepper.previous()">Previous</button>
+							<button type="submit" class="btn btn-primary">Submit</button>
+						</div>
+					</div>
+				}
+			</div>
+		</div>
+		<!-- /.card-body -->
+		<div class="card-footer">
+		</div>
+		<!-- /.card-footer-->
+	</div>
+	<!-- /.card -->
+</section>
+
+@section scripts{
+	<script>
+		$(document).ready(function () {
+			$('.auto').autoNumeric('init');
+			$('#demoPrice').bind('blur focusout keypress keyup', function () {
+				//var demoGet = $('demoPrice', auto)('get');
+				var demoGet = $('#demoPrice').autoNumeric('get');
+				$('#Price').val(demoGet);
+				$('#Price').autoNumeric('set', demoGet);
+			})
+			$('#demoPriceSale').bind('blur focusout keypress keyup', function () {
+				//var demoGet = $('demoPrice', auto)('get');
+				var demoGet = $('#demoPriceSale').autoNumeric('get');
+				$('#PriceSale').val(demoGet);
+				$('#PriceSale').autoNumeric('set', demoGet);
+			})
+			CKEDITOR.replace('txtDetail', {
+				customConfig: '~/Content/ckeditor/ckeditor/config.js',
+				extraAllowedContent: 'span',
+			});
+		})
+
+		$('body').on('click', '.btnXoaAnh', function () {
+			var id = $(this).data("id");
+			if (confirm('Bạn có chắc muốn xóa?')) {
+				var _id = $(this).data('id');
+				$('#trow_' + _id).remove();
+				var temp = $('#currentId').val();
+				var currentId = parseInt(temp) - 1;
+				$('#currentId').val(currentId);
+			}
+		});
+
+		function BrowseServer(field) {
+			var finder = new CKFinder();
+			finder.selectActionFunction = function (fileUrl) {
+				addImageProduct(fileUrl);
+			};
+			finder.popup();
+		}
+
+		function addImageProduct(url) {
+			var temp = $("#currentId").val();
+			var currentId = parseInt(temp) + 1;
+			var str = "";
+			if (currentId == 1) {
+				str += `<tr id="trow_${currentId}">
+							<td class="text-center" >${currentId}</td >
+							<td class="text-center"><img width="80" src="${url}" /><input type="hidden" value="${url}" name="Images" /></td>
+							<td class="text-center"><input type="radio" name="rDefault" value="${currentId}" checked="checked" /></td>
+							<td class="text-center"><a href="#" data-id="${currentId}" class="btn btn-sm btn-danger btnXoaAnh">Xóa</a></td>
+						</tr> `;
+			} else {
+				str += `<tr id="trow_${currentId}">
+							<td class="text-center" >${currentId}</td >
+							<td class="text-center"><img width="80" src="${url}" /><input type="hidden" value="${url}" name="Images" /></td>
+							<td class="text-center"><input type="radio" value="${currentId}" name="rDefault" /></td>
+							<td class="text-center"><a href="#" data-id="${currentId}" class="btn btn-sm btn-danger btnXoaAnh">Xóa</a></td>
+						</tr> `;
+			}
+
+			$("#tbHtml").append(str);
+			$("#currentId").val(currentId);
+			//$("tnHtml tr td a").each(function () {
+			//	$(this).click(function () {
+			//		if (confirm('Bạn có chắc muốn xóa?')) {
+			//			var _id = $(this).data('id');
+			//			$('#trow_' + _id).remove();
+			//			var temp = $('#currentId').val();
+			//			var currentId = parseInt(temp) - 1;
+			//			$('#currentId').val(currentId);
+			//		}
+			//	})
+			//})
+		}
+	</script>
+}

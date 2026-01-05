@@ -1,0 +1,104 @@
+﻿@model IEnumerable<WebBanHangOnline.Models.EF.ProductImage>
+@{
+	ViewBag.Title = "Index";
+	Layout = "~/Areas/Admin/Views/Shared/_LayoutEmp.cshtml";
+}
+
+<section class="content">
+	<div class="card">
+		<div class="card-header">
+			<div class="card-tools">
+				<input type="button" class="btn btn-success" onclick="BrowseServer('txtImage')" value="Tải ảnh" />
+				<a href="~/admin/productimage/delete" class="btn btn-danger">Xóa hết</a>
+			</div>
+		</div>
+		<div class="card-body">
+			<table class="table table-hover">
+				<thead>
+					<tr>
+						<th>STT</th>
+						<th>Ảnh</th>
+						<th>Công cụ</th>
+					</tr>
+				</thead>
+				<tbody>
+					@if (Model != null && Model.Any())
+					{
+						var i = 1;
+						foreach (var item in Model)
+						{
+							<tr id="trow_@item.Id">
+								<td>@i</td>
+								<td><img src="@item.Image" width="100" /></td>
+								<td>
+									@if (@item.IsDefault)
+									{
+										<a href="#" data-id="@item.Id" class="btn btn-success btnDefault">
+											<i class="fa fa-check"></i>
+										</a>
+									}
+									else
+									{
+										<a href="#" data-id="@item.Id" class="btn btn-warning btnDefault">
+											<i class="fa fa-check"></i>
+										</a>
+									}
+									<a href="#" data-id="@item.Id" class="btn btn-danger btnDelete">
+										<i class="fa fa-trash"></i>
+									</a>
+								</td>
+							</tr>
+							i++;
+						}
+					}
+				</tbody>
+			</table>
+		</div>
+	</div>
+</section>
+
+<script>
+	function BrowseServer(field) {
+		var finder = new CKFinder();
+		finder.selectActionFunction = function (fileUrl) {
+			debugger;
+			AddImage(@ViewBag.productId, fileUrl);
+		};
+		finder.popup();
+	}
+
+
+	function AddImage(id, url) {
+		debugger;
+		$.ajax({
+			url: '/admin/productimage/addimage',
+			type: 'POST',
+			data: { productId: id, url: url },
+			success: function (rs) {
+				if (rs.success) {
+					window.location.reload();
+				}
+			}
+		})
+
+	}
+
+
+	$(document).ready(function () {
+		$('body').on('click', '.btnDelete', function(){
+			var id = $(this).data('id');
+			if (confirm("Bạn có chắc muốn xóa?")){
+				$.ajax({
+					url: '/admin/productimage/delete',
+					type: 'POST',
+					data: { id: id },
+					success: function (rs) {
+						if (rs.success) {
+							$("#trow_" + id).remove();
+						}
+					}
+				})
+			}
+		})
+	})
+</script>

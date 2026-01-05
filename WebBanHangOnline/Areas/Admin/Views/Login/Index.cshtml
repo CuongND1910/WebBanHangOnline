@@ -1,0 +1,40 @@
+﻿@model	WebBanHangOnline.Models.AccountLoginModel
+@{
+	Layout = "~/Areas/Admin/Views/Shared/_LayoutEmp.cshtml";
+}
+
+<section class="content">
+	<div class="container">
+		<div class="card row">
+			<div class="card-body col-md-6">
+				<div class="bs-stepper-content">
+					@using (Html.BeginForm("Login", "Login", FormMethod.Post, new { }))
+					{
+						@Html.AntiForgeryToken()
+						<div id="logins-part" class="content active dstepper-block" role="tabpanel" aria-labelledby="logins-part-trigger">
+							<div class="form-group">
+								<label for="title">User Name</label>
+								@Html.TextBoxFor(x => x.UserName, new { @class = "form-control" })
+								@Html.ValidationMessageFor(x => x.UserName, null, new { @class = "text-danger" })
+							</div>
+							<div class="form-group">
+								<label for="title">Password</label>
+								@Html.TextBoxFor(x => x.Password, new { @class = "form-control" })
+							</div>
+						</div>
+						<div class="form-group">
+							<button type="submit" class="btn btn-primary">Login</button>
+							<button class="btn btn-danger" onclick="stepper.previous()">Cancel</button>
+						</div>
+					}
+				</div>
+			</div>
+			<!-- /.card-body -->
+			<div class="card-footer">
+			</div>
+			<!-- /.card-footer-->
+		</div>
+	</div>
+	<!-- Default box -->
+	<!-- /.card -->
+</section>
